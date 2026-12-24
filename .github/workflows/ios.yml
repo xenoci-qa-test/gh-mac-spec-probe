@@ -1,0 +1,17 @@
+name: iOS
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'ios')
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodegen generate
+      - run: xcodebuild test -scheme App -destination 'platform=iOS Simulator,name=iPhone 17'

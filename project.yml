@@ -1,0 +1,28 @@
+name: App
+options:
+  bundleIdPrefix: com.example
+targets:
+  App:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources: [App]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: com.example.App
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  AppTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources: [AppTests]
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+schemes:
+  App:
+    build:
+      targets:
+        App: all
+        AppTests: [test]
+    test:
+      targets: [AppTests]
