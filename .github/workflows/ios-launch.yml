@@ -37,12 +37,13 @@ jobs:
           mkdir -p launch
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "build/DerivedData/Build/Products/Debug-iphonesimulator/$APP.app"
-          pid=$(xcrun simctl launch --stdout="$PWD/launch/stdout.txt" --stderr="$PWD/launch/stderr.txt" \
-            "$UDID" "$BUNDLE_ID" | awk '{print $NF}')
+          started=$(xcrun simctl launch --stdout="$PWD/launch/stdout.txt" --stderr="$PWD/launch/stderr.txt" \
+            "$UDID" "$BUNDLE_ID") || true
           sleep 10
           xcrun simctl io "$UDID" screenshot launch/screen.png
-          if ! kill -0 "$pid"; then
-            echo "::error::$BUNDLE_ID stopped within 10 seconds of launch"
+          pid="${started##* }"
+          if [ -z "$pid" ] || ! kill -0 "$pid"; then
+            echo "::error::$BUNDLE_ID is not running 10 seconds after launch"
             exit 1
           fi
       - name: Collect the crash report and logs
@@ -59,7 +60,7 @@ jobs:
             --predicate "process == \"$APP\"" > launch/app.log || true
           for report in launch/*.ips; do
             [ -f "$report" ] || continue
-            tail -n +2 "$report" | jq '{exception, termination, asi}'
+            tail -n +2 "$report" | jq '{type: .exception.type, signal: .exception.signal, reason: .termination.indicator, details: .asi}'
           done
           tail -n 20 launch/stderr.txt || true
       - uses: actions/upload-artifact@v4
