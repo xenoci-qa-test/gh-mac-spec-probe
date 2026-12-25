@@ -17,15 +17,16 @@ one() {
   cat $RUNNER_TEMP/*.log > out/$tool-$name.log
   got=fail; [ $rc = 0 ] && got=pass
   verdict=OK; [ $got = $want ] || verdict=MISMATCH
-  echo "CASE $tool $name want=$want got=$got test_exit=$first rc=$rc $(grep -h '^Passed tests' $RUNNER_TEMP/*.log) $verdict" | tee -a out/summary.txt
+  echo "CASE $tool $name want=$want got=$got test_exit=$first rc=$rc $(grep -hE '^(Passed tests|Tests that ran)' $RUNNER_TEMP/*.log) $verdict" | tee -a out/summary.txt
 }
 mkdir -p out
-for tool in swift xcode; do
+for tool in $1; do
   cp cases/ok.txt $T; one $tool ok pass 1; one $tool min-too-high fail 99
   if [ $tool = swift ]; then one $tool filter-none fail 1 "--filter Nope"; else one $tool filter-none fail 1 "-only-testing:AppTests/Nope"; fi
   cp cases/failing.txt $T; one $tool failing fail 1
   cp cases/empty.txt $T; one $tool empty fail 1
-  cp cases/skipped.txt $T; one $tool skipped fail 1
+  if [ $tool = swift ]; then cp cases/skipped-st.txt $T; one swift skipped-swift-testing fail 1; cp cases/skipped.txt $T; one swift skipped-xctest-counts pass 1
+  else cp cases/skipped.txt $T; one xcode skipped fail 1; sed -i '' "s/platform=iOS Simulator,name=iPhone 17/platform=macOS/" cases/xcode-1.sh; one xcode macos-skipped fail 1; cp cases/ok.txt $T; one xcode macos-ok pass 1; fi
 done
 export RUNNER_TEMP=$(mktemp -d) MIN_TESTS=1
 bash -e cases/xcode-2.sh > out/missing.log 2>&1; echo "CASE xcode missing-bundle rc=$?" | tee -a out/summary.txt

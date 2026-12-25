@@ -1,0 +1,22 @@
+name: guard cases
+on:
+  push:
+    branches: [guard-check-56]
+permissions:
+  contents: read
+jobs:
+  cases:
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [swift, xcode]
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash cases/run.sh ${{ matrix.tool }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.tool }}
+          path: out
