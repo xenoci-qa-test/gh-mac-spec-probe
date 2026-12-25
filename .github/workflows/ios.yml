@@ -1,0 +1,23 @@
+name: iOS
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: |
+          xcodebuild test -scheme App \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult"
+      - name: Show what failed
+        if: failure()
+        run: |
+          xcrun xcresulttool get build-results --path "$RUNNER_TEMP/Tests.xcresult" |
+            jq -r '.errors[]? | "::error title=Build error::" + ((.message + " " + (.sourceURL // "")) | gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A"))'
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Tests.xcresult" |
+            jq -r '.testFailures[]? | "::error title=Test failure::" + ((.testIdentifierString + ": " + .failureText) | gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A"))'
