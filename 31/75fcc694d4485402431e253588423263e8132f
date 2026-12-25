@@ -1,0 +1,38 @@
+.github/workflows/guard-cases.yml
+  h_e90f0321dd544b 1-18
+.github/workflows/ios-test.yml
+  h_e90f0321dd544b 1-31
+Package.swift
+  h_e90f0321dd544b 1-3
+Sources/App/App.swift
+  h_e90f0321dd544b 1
+Tests/AppTests/AddTests.swift
+  h_e90f0321dd544b 1-10
+cases/empty.txt
+  h_e90f0321dd544b 1-2
+cases/failing.txt
+  h_e90f0321dd544b 1-10
+cases/ok.txt
+  h_e90f0321dd544b 1-10
+cases/run.sh
+  h_e90f0321dd544b 1-33
+cases/skipped.txt
+  h_e90f0321dd544b 1-4
+cases/swift.sh
+  h_e90f0321dd544b 1-7
+cases/xcode-1.sh
+  h_e90f0321dd544b 1-3
+cases/xcode-2.sh
+  h_e90f0321dd544b 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3175fcc694d4485402431e253588423263e8132f",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
