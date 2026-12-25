@@ -10,14 +10,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build and test
+        shell: bash
         run: |
           xcodebuild test -scheme App \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
-            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult"
+            2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
       - name: Show what failed
         if: failure()
         run: |
-          xcrun xcresulttool get build-results --path "$RUNNER_TEMP/Tests.xcresult" |
-            jq -r '.errors[]? | "::error title=Build error::" + ((.message + " " + (.sourceURL // "")) | gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A"))'
-          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Tests.xcresult" |
-            jq -r '.testFailures[]? | "::error title=Test failure::" + ((.testIdentifierString + ": " + .failureText) | gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A"))'
+          grep -E 'error:|recorded an issue' "$RUNNER_TEMP/xcodebuild.log" |
+            sed "s|$GITHUB_WORKSPACE/||g" | sort -u | head -10 | sed 's/^/::error::/'
