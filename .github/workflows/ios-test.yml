@@ -1,0 +1,31 @@
+name: iOS tests
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    env:
+      MIN_TESTS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          xcodebuild test -scheme App \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult"
+      - name: Check the number of tests
+        run: |
+          xcrun xcresulttool get test-results summary \
+            --path "$RUNNER_TEMP/Tests.xcresult" > "$RUNNER_TEMP/tests.json"
+          passed=$(jq -r '.passedTests // 0' "$RUNNER_TEMP/tests.json")
+          echo "Passed tests: $passed"
+          if ! [ "$passed" -ge "$MIN_TESTS" ]; then
+            echo "::error::Expected at least $MIN_TESTS passed tests, found $passed"
+            exit 1
+          fi

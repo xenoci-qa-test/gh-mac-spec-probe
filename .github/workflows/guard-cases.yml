@@ -1,0 +1,18 @@
+name: guard cases
+on:
+  push:
+    branches: [guard-check-56]
+permissions:
+  contents: read
+jobs:
+  cases:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash cases/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out
+          path: out
