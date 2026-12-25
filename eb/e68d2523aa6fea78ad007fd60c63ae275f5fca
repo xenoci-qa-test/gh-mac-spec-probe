@@ -1,0 +1,22 @@
+.github/workflows/ios.yml
+  h_e90f0321dd544b 13,17,21-22
+AGENTS.md
+  h_e90f0321dd544b 1-2
+CLAUDE.md
+  h_e90f0321dd544b 1
+Sources/App/App.swift
+  h_e90f0321dd544b 6
+Tests/AppTests/CartSuite.swift
+  h_e90f0321dd544b 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ebe68d2523aa6fea78ad007fd60c63ae275f5fca",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
