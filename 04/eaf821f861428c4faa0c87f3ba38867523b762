@@ -1,0 +1,18 @@
+.github/workflows/spec.yml
+  h_e90f0321dd544b 4
+App/App.swift
+  h_e90f0321dd544b 3
+AppTests/AppTests.swift
+  h_e90f0321dd544b 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "04eaf821f861428c4faa0c87f3ba38867523b762",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
