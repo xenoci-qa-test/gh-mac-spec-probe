@@ -1,0 +1,24 @@
+.github/workflows/compare.yml
+  h_e90f0321dd544b 1-11
+.github/workflows/spec.yml
+  h_e90f0321dd544b 1-6,8-14,16-49
+App/App.swift
+  h_e90f0321dd544b 1-3
+AppTests/AppTests.swift
+  h_e90f0321dd544b 1-4
+probe.sh
+  h_e90f0321dd544b 1-28
+project.yml
+  h_e90f0321dd544b 1-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "84567783cadc2a137d6b90799f66f0733f863f81",
+  "prompts": {},
+  "humans": {
+    "h_e90f0321dd544b": {
+      "author": "001005HS <99410048+001005HS@users.noreply.github.com>"
+    }
+  }
+}
