@@ -1,0 +1,30 @@
+name: Probe
+options:
+  bundleIdPrefix: dev.xenobox.probe
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    CODE_SIGNING_ALLOWED: "YES"
+    CODE_SIGN_IDENTITY: "-"
+    GENERATE_INFOPLIST_FILE: "YES"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  Probe:
+    type: application
+    platform: iOS
+    sources: [App]
+  ProbeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Probe
+schemes:
+  Probe:
+    build:
+      targets:
+        Probe: all
+    test:
+      targets: [ProbeUITests]

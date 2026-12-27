@@ -1,0 +1,44 @@
+name: m4-trial
+on:
+  push:
+    branches: ['mf37-m4-*']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  measure:
+    name: ${{ github.ref_name }}
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WANT_CORES: '10'
+      WANT_GB: '14'
+      PEERS: '1'
+      REPEATS: '1'
+      IDLE_SECONDS: '60'
+      SETTLE_SECONDS: '30'
+    steps:
+      - uses: actions/checkout@v4
+      - name: size
+        run: bash measure.sh size
+      - name: build
+        run: bash measure.sh build
+      - name: meet
+        run: bash measure.sh meet
+      - name: idle
+        run: bash measure.sh idle
+      - name: ui
+        run: bash measure.sh ui
+      - name: hold
+        run: bash measure.sh hold
+      - name: verdict
+        if: ${{ !cancelled() }}
+        run: bash measure.sh verdict
+      - name: evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: m4-trial-1
+          path: ${{ runner.temp }}/mf37
+          retention-days: 7
