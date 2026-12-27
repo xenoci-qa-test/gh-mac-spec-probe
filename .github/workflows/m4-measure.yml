@@ -1,4 +1,4 @@
-name: m4-trial
+name: m4-measure
 on:
   push:
     branches: ['mf37-m4-*']
@@ -9,15 +9,12 @@ jobs:
   measure:
     name: ${{ github.ref_name }}
     runs-on: xenobox-macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 240
     env:
       GH_TOKEN: ${{ github.token }}
       WANT_CORES: '10'
       WANT_GB: '14'
       PEERS: '1'
-      REPEATS: '1'
-      IDLE_SECONDS: '60'
-      SETTLE_SECONDS: '30'
     steps:
       - uses: actions/checkout@v4
       - name: size
@@ -39,6 +36,6 @@ jobs:
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: m4-trial-1
+          name: m4-measure-1
           path: ${{ runner.temp }}/mf37
           retention-days: 7
