@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      statuses: read
+      statuses: write
     outputs:
       version: ${{ steps.next.outputs.version }}
       check: ${{ steps.next.outputs.check }}
@@ -27,8 +27,12 @@ jobs:
           set -euo pipefail
           version=$(curl -fsS --retry 5 --retry-all-errors https://registry.npmjs.org/xenobox | jq -r '."dist-tags".next')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$version is not a version"; exit 1; }
-          known=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status?per_page=100" --jq "[.statuses[] | select(.context == \"xenobox@$version on Windows\")] | length")
-          if [ "$known" = 0 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then check=true; else check=false; fi
+          known=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status?per_page=100" --jq "[.statuses[] | select(.context == \"xenobox@$version on Windows\" and .state != \"pending\")] | length")
+          check=false
+          if [ "$known" = 0 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=pending -f context="xenobox@$version on Windows" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+            check=true
+          fi
           printf '%s\n' "version=$version" "check=$check" | tee -a "$GITHUB_OUTPUT"
   windows:
     needs: ask
@@ -49,7 +53,7 @@ jobs:
         run: bash cli-check.sh "$VERSION" "$VERSION"
   tell:
     needs: [ask, windows]
-    if: ${{ !cancelled() && (needs.windows.result == 'success' || needs.windows.result == 'failure') }}
+    if: always() && needs.ask.outputs.check == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -59,5 +63,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.ask.outputs.version }}
-          RESULT: ${{ needs.windows.result }}
+          RESULT: ${{ needs.windows.result == 'success' && 'success' || 'failure' }}
         run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$RESULT" -f context="xenobox@$VERSION on Windows" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
