@@ -1,0 +1,63 @@
+name: npm package on Windows
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: npm-windows
+  cancel-in-progress: false
+jobs:
+  ask:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: read
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      check: ${{ steps.next.outputs.check }}
+    steps:
+      - name: See whether the next version on npm was checked
+        id: next
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(curl -fsS --retry 5 --retry-all-errors https://registry.npmjs.org/xenobox | jq -r '."dist-tags".next')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$version is not a version"; exit 1; }
+          known=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status?per_page=100" --jq "[.statuses[] | select(.context == \"xenobox@$version on Windows\")] | length")
+          if [ "$known" = 0 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then check=true; else check=false; fi
+          printf '%s\n' "version=$version" "check=$check" | tee -a "$GITHUB_OUTPUT"
+  windows:
+    needs: ask
+    if: needs.ask.outputs.check == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install the version from npm and run every command it lists
+        shell: bash
+        env:
+          VERSION: ${{ needs.ask.outputs.version }}
+        run: bash cli-check.sh "$VERSION" "$VERSION"
+  tell:
+    needs: [ask, windows]
+    if: ${{ !cancelled() && (needs.windows.result == 'success' || needs.windows.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Write the result on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.ask.outputs.version }}
+          RESULT: ${{ needs.windows.result }}
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state="$RESULT" -f context="xenobox@$VERSION on Windows" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
