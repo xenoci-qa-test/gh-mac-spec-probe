@@ -5,46 +5,12 @@ on:
 permissions:
   contents: read
 jobs:
-  planning:
-    name: planning
-    runs-on: xenobox-macos-latest
-    timeout-minutes: 10
-    steps:
-      - name: Build log with a long plan
-        run: |
-          echo "Command line invocation:"
-          echo "    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme Shop build"
-          echo "ComputePackagePrebuildTargetDependencyGraph"
-          echo "CreateBuildRequest"
-          echo "ComputeTargetDependencyGraph"
-          echo "note: Building targets in dependency order"
-          date -u +%T
-          sleep 60
-          echo "SwiftDriver Shop normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Shop' from project 'Shop')"
-          echo "SwiftCompile normal arm64 /w/Shop/Cart.swift (in target 'Shop' from project 'Shop')"
-          sleep 20
-          echo "Ld /w/Build/Products/Debug/Shop.app/Contents/MacOS/Shop normal (in target 'Shop' from project 'Shop')"
-          echo "** BUILD SUCCEEDED **"
-  tsan:
-    name: tsan ${{ matrix.kind }}
-    strategy:
-      fail-fast: false
-      matrix:
-        kind: [tsan, race]
-    runs-on: xenobox-macos-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - name: Test with Thread Sanitizer
-        run: |
-          cd probe/${{ matrix.kind }}
-          swift test --sanitize=thread
   swift:
     name: swift ${{ matrix.kind }}
     strategy:
       fail-fast: false
       matrix:
-        kind: [ordinary]
+        kind: [crash]
     runs-on: xenobox-macos-latest
     timeout-minutes: 20
     steps:
@@ -55,3 +21,17 @@ jobs:
           cd probe/cmo
           echo 'public let price: Int = "text"' >> Sources/Consumer/Offset.swift
           swift build -c release
+  rust:
+    name: rust ${{ matrix.kind }} ${{ matrix.round }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        kind: [lint]
+        round: [1, 2, 3]
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with warnings denied
+        run: bash probe/rust.sh ${{ matrix.kind }}
