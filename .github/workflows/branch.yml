@@ -1,0 +1,49 @@
+name: Repeated build check
+on:
+  push:
+    branches: [prove-6f84bf20-pr]
+permissions:
+  contents: read
+jobs:
+  both:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        arch: [arm64, x64]
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-audit --no-fund
+      - run: npx electron-builder --mac dmg --arm64 --x64 --publish never
+      - run: ls -l dist/*.dmg
+  single:
+    needs: both
+    if: always()
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        arch: [arm64, x64]
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-audit --no-fund
+      - run: npx electron-builder --mac dmg --${{ matrix.arch }} --publish never
+      - run: ls -l dist/*.dmg
+      - name: Simulator caches and a new keychain on this image
+        if: matrix.arch == 'arm64'
+        run: |
+          sw_vers; sysctl -n kern.boottime
+          xcrun simctl list runtimes -j | jq -r '.runtimes[] | select(.platform=="iOS") | "\(.identifier) \(.buildversion) \(.runtimeRoot)"' | while read -r id build root; do
+            for d in "$root/System/Library/Caches/com.apple.dyld" "/Library/Developer/CoreSimulator/Caches/dyld/$(sw_vers -buildVersion)/$id.$build"; do
+              f="$d/dyld_sim_shared_cache_arm64"; if [ -s "$f" ]; then echo "RESULT cache $id $build $(stat -f %Sm "$f") $f"; else echo "RESULT none $id $build $d"; fi
+            done
+          done
+          n=0; for p in 'plain0Keychain9' ' two words  and a tail ' 'q"u$o`te\ !#%&*;|<>'; do
+            n=$((n + 1)); k="$RUNNER_TEMP/try$n.keychain-db"
+            security create-keychain -p "$p" "$k" && security lock-keychain "$k" && code=0 && { security unlock-keychain -p "$p" "$k" || code=$?; }
+            echo "RESULT keychain $n unlock_exit=$code"; security delete-keychain "$k"
+          done
