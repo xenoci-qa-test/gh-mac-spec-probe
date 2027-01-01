@@ -1,0 +1,35 @@
+name: Release messages
+on:
+  push:
+    branches: [prove-61d5487f-two]
+permissions:
+  contents: read
+jobs:
+  rust-both-1:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with warnings denied
+        run: bash probe/rust.sh both
+  rust-both-2:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with warnings denied
+        run: bash probe/rust.sh both
+  rust-both-3:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with warnings denied
+        run: bash probe/rust.sh both
+  rust-lint-2:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with warnings denied
+        run: bash probe/rust.sh lint
