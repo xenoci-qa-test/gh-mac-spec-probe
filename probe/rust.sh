@@ -4,9 +4,10 @@ export RUSTUP_TOOLCHAIN=stable
 rustc --version
 cd probe/rust
 packages=(-p quiet)
-[ "$1" = both ] && packages=(-p quiet -p broken)
-for deny in "-D warnings" "-D warnings -D linker-messages"; do
-  export RUSTFLAGS="$deny -C link-arg=-Wl,-L/opt/not-there/lib"
+levels=("-D warnings" "-D warnings -D linker-messages")
+[ "$1" = both ] && packages=(-p quiet -p broken) && levels=("-D warnings -D linker-messages")
+for deny in "${levels[@]}"; do
+  export RUSTFLAGS="$deny -C link-arg=-Wl,-rpath,/opt/shop -C link-arg=-Wl,-rpath,/opt/shop -C link-arg=-Wl,-multiply_defined,suppress"
   rm -rf target
   if ! cargo build --keep-going "${packages[@]}" > ../cargo.log 2>&1 && grep -q linker.messages ../cargo.log; then break; fi
 done

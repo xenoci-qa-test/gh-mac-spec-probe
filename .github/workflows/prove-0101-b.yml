@@ -5,37 +5,19 @@ on:
 permissions:
   contents: read
 jobs:
-  planning:
-    name: planning
-    runs-on: xenobox-macos-latest
-    timeout-minutes: 10
-    steps:
-      - name: Build log with a long plan
-        run: |
-          echo "Command line invocation:"
-          echo "    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme Shop build"
-          echo "ComputePackagePrebuildTargetDependencyGraph"
-          echo "CreateBuildRequest"
-          echo "ComputeTargetDependencyGraph"
-          echo "note: Building targets in dependency order"
-          date -u +%T
-          sleep 60
-          echo "SwiftDriver Shop normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Shop' from project 'Shop')"
-          echo "SwiftCompile normal arm64 /w/Shop/Cart.swift (in target 'Shop' from project 'Shop')"
-          sleep 20
-          echo "Ld /w/Build/Products/Debug/Shop.app/Contents/MacOS/Shop normal (in target 'Shop' from project 'Shop')"
-          echo "** BUILD SUCCEEDED **"
-  tsan:
-    name: tsan ${{ matrix.kind }}
+  rust:
+    name: rust ${{ matrix.kind }} ${{ matrix.round }}
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
-        kind: [tsan, race]
+        include:
+          - { kind: lint, round: 1 }
+          - { kind: lint, round: 2 }
+          - { kind: both, round: 1 }
     runs-on: xenobox-macos-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Test with Thread Sanitizer
-        run: |
-          cd probe/${{ matrix.kind }}
-          swift test --sanitize=thread
+      - name: Build with warnings denied
+        run: bash probe/rust.sh ${{ matrix.kind }}
