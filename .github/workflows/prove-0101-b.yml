@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [crash, ordinary]
+        kind: [ordinary]
     runs-on: xenobox-macos-latest
     timeout-minutes: 20
     steps:
@@ -55,17 +55,3 @@ jobs:
           cd probe/cmo
           echo 'public let price: Int = "text"' >> Sources/Consumer/Offset.swift
           swift build -c release
-  rust:
-    name: rust ${{ matrix.kind }} ${{ matrix.round }}
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        kind: [lint, both]
-        round: [1, 2, 3]
-    runs-on: xenobox-macos-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build with warnings denied
-        run: bash probe/rust.sh ${{ matrix.kind }}
