@@ -1,0 +1,17 @@
+name: pr cost
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pr-cost-${{ github.head_ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Short build
+        run: swift --version && sleep 5
