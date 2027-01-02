@@ -1,0 +1,31 @@
+name: Failure message checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  disk-sticky-1:
+    name: disk sticky 1
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the product
+        run: python3 disk.py "$HOME/Library/Developer/Xcode/DerivedData/Probe"
+  disk-sticky-2:
+    name: disk sticky 2
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the product
+        run: python3 disk.py "$HOME/Library/Developer/Xcode/DerivedData/Probe"
+  disk-sticky-3:
+    name: disk sticky 3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the product
+        run: python3 disk.py "$HOME/Library/Developer/Xcode/DerivedData/Probe"
