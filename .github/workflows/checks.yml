@@ -1,0 +1,49 @@
+name: Mac checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  known2:
+    name: discount tests 2
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash tests.sh KnownTests
+      - name: Count in the result bundle
+        if: always()
+        run: bash truth.sh
+  known3:
+    name: discount tests 3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash tests.sh KnownTests
+      - name: Count in the result bundle
+        if: always()
+        run: bash truth.sh
+  report2:
+    name: old report 2
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash tests.sh PassTests
+      - name: Make the report
+        run: xcrun xcresulttool get --path "$RUNNER_TEMP/cart.xcresult" --format json > report.json
+  report3:
+    name: old report 3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash tests.sh PassTests
+      - name: Make the report
+        run: xcrun xcresulttool get --path "$RUNNER_TEMP/cart.xcresult" --format json > report.json
