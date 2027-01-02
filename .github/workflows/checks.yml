@@ -1,0 +1,29 @@
+name: Test checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  m1:
+    name: mixed split lines
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash mixed.sh split
+      - name: Count in the result bundle
+        if: always()
+        run: bash truth.sh
+  m2:
+    name: mixed crash
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash mixed.sh crash
+      - name: Count in the result bundle
+        if: always()
+        run: bash truth.sh
