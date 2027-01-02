@@ -1,0 +1,58 @@
+name: Mac checks
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  r2:
+    name: app rights 2
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the test apps
+        run: bash make-ipas.sh
+      - name: Show versions
+        run: bash versions.sh
+      - name: Export app-lacks
+        run: bash export.sh app-lacks
+      - name: Export widget-lacks
+        run: bash export.sh widget-lacks
+      - name: Export matches
+        run: bash export.sh matches
+      - name: Upload
+        run: echo "UPLOAD WOULD START HERE"
+  r3:
+    name: app rights 3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the test apps
+        run: bash make-ipas.sh
+      - name: Show versions
+        run: bash versions.sh
+      - name: Export app-lacks
+        run: bash export.sh app-lacks
+      - name: Export widget-lacks
+        run: bash export.sh widget-lacks
+      - name: Export matches
+        run: bash export.sh matches
+      - name: Upload
+        run: echo "UPLOAD WOULD START HERE"
+  warn:
+    name: libcxx 10.15 warning
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show versions
+        run: |
+          sw_vers; xcodebuild -version
+          command -v cmake || brew install cmake
+          cmake --version
+      - name: Build
+        run: |
+          cmake -S cpp -B build -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+          cmake --build build --verbose
+          ./build/mixer

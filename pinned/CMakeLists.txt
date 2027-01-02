@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+set(CMAKE_OSX_DEPLOYMENT_TARGET 10.15 CACHE STRING "Minimum macOS")
+project(Mixer LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+add_executable(mixer ../cpp/main.cpp)
+target_compile_options(mixer PRIVATE -Werror)
