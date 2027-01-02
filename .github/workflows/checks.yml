@@ -1,0 +1,45 @@
+name: Test checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  sticky1:
+    name: disk sticky by DerivedData
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the product
+        run: python3 disk.py "$HOME/Library/Developer/Xcode/DerivedData/Probe"
+  sticky2:
+    name: disk sticky by its own path
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the product
+        run: python3 disk.py "$HOME/.xenoci-disk/home/Library/Developer/Xcode/DerivedData/Probe"
+  mixed1:
+    name: mixed serial
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash mixed.sh serial
+      - name: Count in the result bundle
+        if: always()
+        run: bash truth.sh
+  mixed2:
+    name: mixed parallel
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash mixed.sh parallel
+      - name: Count in the result bundle
+        if: always()
+        run: bash truth.sh
