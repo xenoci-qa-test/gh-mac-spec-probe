@@ -6,14 +6,7 @@ permissions:
   contents: read
 jobs:
   f0:
-    name: attempt 4
-    runs-on: xenobox-macos-latest
-    timeout-minutes: 5
-    steps:
-      - name: Fail on purpose
-        run: echo "attempt"; exit 1
-  f1:
-    name: attempt 5
+    name: attempt 6
     runs-on: xenobox-macos-latest
     timeout-minutes: 5
     steps:
