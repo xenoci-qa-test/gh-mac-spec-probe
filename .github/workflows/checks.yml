@@ -1,0 +1,39 @@
+name: Failure message checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  locked-2:
+    name: locked 2
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign the app
+        run: bash sign.sh self-locked
+  locked-3:
+    name: locked 3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign the app
+        run: bash sign.sh self-locked
+  disk-mac-2:
+    name: disk mac 2
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the product
+        run: python3 disk.py "$GITHUB_WORKSPACE/out"
+  disk-mac-3:
+    name: disk mac 3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the product
+        run: python3 disk.py "$GITHUB_WORKSPACE/out"
