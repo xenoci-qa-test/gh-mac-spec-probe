@@ -1,0 +1,14 @@
+name: checks
+on: pull_request
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  short:
+    runs-on: xenobox-macos-latest
+    steps:
+      - run: sw_vers
+  long:
+    runs-on: xenobox-macos-latest
+    steps:
+      - run: sleep 60
