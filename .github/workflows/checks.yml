@@ -1,0 +1,53 @@
+name: Mac checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  crash266:
+    name: item tests on Xcode 26.6
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app && xcodebuild -version
+      - name: Run the tests
+        run: bash tests.sh ItemTests
+      - name: Count in the result bundle
+        if: always()
+        run: bash truth.sh
+  crash264:
+    name: item tests on Xcode 26.4.1
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.4.1.app && xcodebuild -version
+      - name: Run the tests
+        run: bash tests.sh ItemTests
+      - name: Count in the result bundle
+        if: always()
+        run: bash truth.sh
+  closed264:
+    name: icon on Xcode 26.4.1
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.4.1.app && xcodebuild -version
+      - name: Bundle the app
+        run: bash icon.sh closed
+  runtime264:
+    name: device build on Xcode 26.4.1
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.4.1.app && xcodebuild -version
+      - name: Compile the assets
+        run: bash runtime.sh
