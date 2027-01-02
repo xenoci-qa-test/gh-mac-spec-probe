@@ -1,0 +1,35 @@
+Finished `release` profile [optimized] target(s) in 1m 48s
+       Built [tauri_cli::build] application at: /Users/runner/Documents/public/tauri/target/release/api
+    Bundling [tauri_bundler::bundle::macos::app] Tauri API.app (/Users/runner/Documents/public/tauri/target/release/bundle/macos/Tauri API.app)
+     Running [tauri_bundler::utils] Command `actool  --version --output-format=human-readable-text`
+/* com.apple.actool.version */
+bundle-version: 24765
+short-bundle-version: 26.4.1
+
+     Running [tauri_bundler::utils] Command `actool  /var/folders/xj/gy25v1kx4fz0r7t0c5dccx3h0000gn/T/.tmp4TogXL/Icon.icon --compile /var/folders/xj/gy25v1kx4fz0r7t0c5dccx3h0000gn/T/.tmp4TogXL/out --output-format human-readable-text --notices --warnings --output-partial-info-plist /var/folders/xj/gy25v1kx4fz0r7t0c5dccx3h0000gn/T/.tmp4TogXL/out/assetcatalog_generated_info.plist --app-icon Icon --include-all-app-icons --accent-color AccentColor --enable-on-demand-resources NO --development-region en --target-device mac --minimum-deployment-target 26.0 --platform macosx`
+/* com.apple.actool.errors */
+/var/folders/xj/gy25v1kx4fz0r7t0c5dccx3h0000gn/T/.tmp4TogXL/Icon.icon: error: Exception while running actool: *** -[__NSPlaceholderArray initWithObjects:count:]: attempt to insert nil object from objects[0]
+Backtrace:
+  0   __exceptionPreprocess (in CoreFoundation)
+  1   objc_exception_throw (in libobjc.A.dylib)
+  2   -[__NSPlaceholderArray initWithObjects:count:] (in CoreFoundation)
+  3   +[NSArray arrayWithObjects:count:] (in CoreFoundation)
+  4   -[IBICAbstractPlatformAdapter selectCatalogIconComposerItemsFromCollection:ignoringItems:forLocation:withOptions:populatingIssues:] (in AssetCatalogFoundation)
+  5   -[IBICAbstractPlatformAdapter selectCatalogItemsForCARCompilerFromCollection:ignoringItems:forCompilingWithOptions:populatingIssues:] (in AssetCatalogFoundation)
+  6   -[IBICAbstractPlatformAdapter selectCatalogItemsForCompilingCollection:options:] (in AssetCatalogFoundation)
+  7   -[IBICAbstractPlatformAdapter compileCatalogCollection:options:queue:completionHandler:] (in AssetCatalogFoundation)
+  8   -[IBCLIImageCatalogToolPersona compileCatalogCollection:withPlatformAdapter:arguments:outputDictionary:] (in ibtoold)
+  9   -[IBCLIImageCatalogToolPersona invokeArguments:outputDictionary:] (in ibtoold)
+ 10   -[IBCLIImageCatalogToolPersona runSingleInvocation:outputtingToFileHandle:andVerifyingEnvironment:] (in ibtoold)
+ 11   IBCLIServerRunSingleInvocation (in ibtoold)
+ 12   __IBCLIServerRunSingleInvocationWithIODirectedAtPipesAndUnlinkOnSuccess_block_invoke_2 (in ibtoold)
+ 13   __IBCLIServerRunSingleInvocationWithIODirectedAtPipesAndUnlinkOnSuccess_block_invoke (in ibtoold)
+ 14   -[IBCLIErrorForwarder forwardErrorOutputToDescriptor:whileInvokingBlock:] (in ibtoold)
+ 15   IBCLIServerRunSingleInvocationWithIODirectedAtPipesAndUnlinkOnSuccess (in ibtoold)
+ 16   main (in ibtoold)
+ 17   start (in dyld)
+
+
+failed to bundle project Failed to create app Assets.car: `failed to run actool`
+       Error [tauri_cli_node] failed to bundle project Failed to create app Assets.car: `failed to run actool`
+ ELIFECYCLE  Command failed with exit code 1.

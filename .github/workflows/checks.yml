@@ -1,0 +1,43 @@
+name: Mac checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  bundle2:
+    name: bundle the app 2
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundle the app
+        run: "cat reports/icon.log; exit 1"
+  bundle3:
+    name: bundle the app 3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundle the app
+        run: "cat reports/icon.log; exit 1"
+  icons2:
+    name: icons on every Xcode 2
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.4.1.app && xcodebuild -version
+      - name: Pack the icon
+        run: bash icon.sh each
+  icons3:
+    name: icons on every Xcode 3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.4.1.app && xcodebuild -version
+      - name: Pack the icon
+        run: bash icon.sh each
