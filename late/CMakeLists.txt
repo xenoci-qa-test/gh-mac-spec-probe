@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20)
+project(Mixer LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_OSX_DEPLOYMENT_TARGET 11.3)
+add_executable(mixer ../cpp/main.cpp)
