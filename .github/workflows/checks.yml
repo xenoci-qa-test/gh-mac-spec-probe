@@ -1,0 +1,39 @@
+name: Mac checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  device1:
+    name: device build 1
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for a device
+        run: "cat reports/runtime-1.log; exit 1"
+  device2:
+    name: device build 2
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for a device
+        run: "cat reports/runtime-2.log; exit 1"
+  device3:
+    name: device build 3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for a device
+        run: "cat reports/runtime-3.log; exit 1"
+  bundle1:
+    name: bundle the app 1
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundle the app
+        run: "cat reports/icon.log; exit 1"
