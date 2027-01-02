@@ -1,0 +1,45 @@
+name: Mac checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  closed:
+    name: icon without input
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bundle the app
+        run: bash icon.sh closed
+  runtime:
+    name: device build without a runtime
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the assets
+        run: bash runtime.sh
+  crash:
+    name: item tests
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash tests.sh ItemTests
+      - name: Count in the result bundle
+        if: always()
+        run: bash truth.sh
+  known:
+    name: discount tests
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash tests.sh KnownTests
+      - name: Count in the result bundle
+        if: always()
+        run: bash truth.sh
