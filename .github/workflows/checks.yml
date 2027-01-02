@@ -1,0 +1,62 @@
+name: Mac checks
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  r1:
+    name: app rights 1
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the test apps
+        run: bash make-ipas.sh
+      - name: Show versions
+        run: bash versions.sh
+      - name: Export app-lacks
+        run: bash export.sh app-lacks
+      - name: Export widget-lacks
+        run: bash export.sh widget-lacks
+      - name: Export matches
+        run: bash export.sh matches
+      - name: Upload
+        run: echo "UPLOAD WOULD START HERE"
+  real:
+    name: real export
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export with Xcode
+        run: bash real-export.sh
+  x11:
+    name: cmake 11.3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show versions
+        run: |
+          sw_vers; xcodebuild -version
+          command -v cmake || brew install cmake
+          cmake --version
+      - name: Build
+        run: |
+          cmake -S cpp -B build -G Xcode -DCMAKE_OSX_DEPLOYMENT_TARGET=11.3
+          cmake --build build --config Release
+  x10:
+    name: libcxx 10.15
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show versions
+        run: |
+          sw_vers; xcodebuild -version
+          command -v cmake || brew install cmake
+          cmake --version
+      - name: Build
+        run: |
+          cmake -S cpp -B build -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -DCMAKE_CXX_FLAGS=-Werror
+          cmake --build build --verbose
