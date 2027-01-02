@@ -1,0 +1,35 @@
+name: Mac checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  report:
+    name: old report
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests
+        run: bash tests.sh PassTests
+      - name: Make the report
+        run: xcrun xcresulttool get --path "$RUNNER_TEMP/cart.xcresult" --format json > report.json
+  icons:
+    name: icons on every Xcode
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack the icon
+        run: bash icon.sh each
+  icons2:
+    name: icons on Xcode 26.4.1
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.4.1.app && xcodebuild -version
+      - name: Pack the icon
+        run: bash icon.sh each
