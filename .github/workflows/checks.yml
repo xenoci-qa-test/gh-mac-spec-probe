@@ -1,0 +1,28 @@
+name: Limit checks
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  f0:
+    name: attempt 1
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail on purpose
+        run: echo "attempt"; exit 1
+  f1:
+    name: attempt 2
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail on purpose
+        run: echo "attempt"; exit 1
+  f2:
+    name: attempt 3
+    runs-on: xenobox-macos-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail on purpose
+        run: echo "attempt"; exit 1
